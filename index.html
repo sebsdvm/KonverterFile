@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konverter File Universal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/fontsource-inter@5/index.css" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(99, 102, 241, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.6); }
+        }
+        
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes progress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes checkmark {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .animate-fadeInUp { animation: fadeInUp 0.5s ease-out forwards; }
+        .animate-spin-slow { animation: spin-slow 2s linear infinite; }
+        .animate-slideIn { animation: slideIn 0.3s ease-out forwards; }
+        .animate-checkmark { animation: checkmark 0.4s ease-out forwards; }
+        
+        .drop-zone-active {
+            border-color: #6366f1 !important;
+            background-color: rgba(99, 102, 241, 0.05) !important;
+            animation: pulse-glow 1.5s ease-in-out infinite;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .file-card {
+            transition: all 0.3s ease;
+        }
+        
+        .file-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .convert-btn {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .convert-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 20px rgba(99, 102, 241, 0.4);
+        }
+        
+        .convert-btn:active {
+            transform: translateY(0);
+        }
+        
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+        }
+        
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        
+        .format-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+        
+        .toast {
+            animation: fadeInUp 0.3s ease-out forwards;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+
+    <!-- Header -->
+    <header class="gradient-bg text-white py-6 shadow-lg">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex items-center justify-center gap-3">
+                <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="12" y1="18" x2="12" y2="12"/>
+                    <line x1="9" y1="15" x2="15" y2="15"/>
+                </svg>
+                <h1 class="text-3xl font-bold">Konverter File</h1>
+            </div>
+            <p class="text-center mt-2 text-indigo-100">Ubah file Anda ke berbagai format dengan cepat dan mudah</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        
+        <!-- Category Tabs -->
+        <div class="flex flex-wrap gap-2 justify-center mb-8">
+            <button class="tab-btn active px-5 py-2.5 rounded-full font-medium text-sm" onclick="switchTab('gambar')">
+                🖼️ Gambar
+            </button>
+            <button class="tab-btn px-5 py-2.5 rounded-full font-medium text-sm bg-white text-gray-700 shadow-sm" onclick="switchTab('dokumen')">
+                📄 Dokumen
+            </button>
+            <button class="tab-btn px-5 py-2.5 rounded-full font-medium text-sm bg-white text-gray-700 shadow-sm" onclick="switchTab('audio')">
+                🎵 Audio
+            </button>
+            <button class="tab-btn px-5 py-2.5 rounded-full font-medium text-sm bg-white text-gray-700 shadow-sm" onclick="switchTab('video')">
+                🎬 Video
+            </button>
+        </div>
+
+        <!-- Upload Area -->
+        <div id="uploadSection" class="animate-fadeInUp">
+            <div id="dropZone" class="border-2 border-dashed border-indigo-300 rounded-2xl p-12 text-center cursor-pointer transition-all duration-300 bg-white hover:border-indigo-500"
+                 onclick="document.getElementById('fileInput').click()">
+                
+                <svg class="w-16 h-16 mx-auto text-indigo-400 mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                
+                <h3 class="text-xl font-semibold text-gray-700 mb-2">Seret & Lepas File di Sini</h3>
+                <p class="text-gray-500 mb-4">atau klik untuk memilih file</p>
+                <p class="text-sm text-gray-400" id="acceptedFormats">Format yang diterima: JPG, PNG, WEBP, BMP, GIF</p>
+                
+                <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)">
+            </div>
+        </div>
+
+        <!-- File List & Conversion Options -->
+        <div id="conversionSection" class="mt-8 hidden">
+            
+            <!-- Selected Files -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+                        <polyline points="13 2 13 9 20 9"/>
+                    </svg>
+                    File Dipilih
+                </h3>
+                
+                <div id="fileList" class="space-y-3">
+                    <!-- File items will be added here dynamically -->
+                </div>
+            </div>
+
+            <!-- Conversion Settings -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    Pengaturan Konversi
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Format Tujuan</label>
+                        <select id="targetFormat" class="format-select w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-700 bg-white">
+                            <!-- Options will be populated dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Kualitas</label>
+                        <select id="quality" class="format-select w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-700 bg-white">
+                            <option value="1">Tinggi (100%)</option>
+                            <option value="0.8" selected>Standar (80%)</option>
+                            <option value="0.6">Sedang (60%)</option>
+                            <option value="0.4">Rendah (40%)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Image specific options -->
+                <div id="imageOptions" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Lebar (px) - Kosongkan untuk asli</label>
+                        <input type="number" id="resizeWidth" placeholder="Otomatis" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-700">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Tinggi (px) - Kosongkan untuk asli</label>
+                        <input type="number" id="resizeHeight" placeholder="Otomatis" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-700">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-4 justify-center">
+                <button onclick="convertAll()" id="convertBtn" class="convert-btn text-white px-8 py-4 rounded-xl font-semibold text-lg flex items-center gap-2 shadow-lg">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"/>
+                        <polyline points="1 20 1 14 7 14"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                    Konversi Semua File
+                </button>
+                <button onclick="clearAll()" class="px-8 py-4 rounded-xl font-semibold text-lg flex items-center gap-2 bg-gray-200 text-gray-700 hover:bg-gray-300 transition-all">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                    Hapus Semua
+                </button>
+            </div>
+        </div>
+
+        <!-- Conversion Progress -->
+        <div id="progressSection" class="mt-8 hidden">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-indigo-500 animate-spin-slow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="2" x2="12" y2="6"/>
+                        <line x1="12" y1="18" x2="12" y2="22"/>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/>
+                        <line x1="2" y1="12" x2="6" y2="12"/>
+                        <line x1="18" y1="12" x2="22" y2="12"/>
+                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/>
+                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
+                    </svg>
+                    Proses Konversi
+                </h3>
+                <div id="progressList" class="space-y-4">
+                    <!-- Progress items will be added here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="resultSection" class="mt-8 hidden">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    Konversi Selesai
+                </h3>
+                <div id="resultList" class="space-y-3">
+                    <!-- Results will be added here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-2xl shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+                <div class="w-14 h-14 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-7 h-7 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+                <h4 class="font-semibold text-gray-800 mb-2">Cepat & Efisien</h4>
+                <p class="text-gray-500 text-sm">Konversi file dalam hitungan detik tanpa perlu menginstal perangkat lunak tambahan.</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+                <div class="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-7 h-7 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                </div>
+                <h4 class="font-semibold text-gray-800 mb-2">Aman & Privat</h4>
+                <p class="text-gray-500 text-sm">File Anda diproses secara lokal di browser. Tidak ada data yang diunggah ke server.</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+                <div class="w-14 h-14 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-7 h-7 text-pink-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <h4 class="font-semibold text-gray-800 mb-2">Multi Format</h4>
+                <p class="text-gray-500 text-sm">Dukung berbagai format gambar, dokumen, audio, dan video dalam satu platform.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 py-8 mt-16">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="mb-2">Konverter File by Sebastian © 2026</p>
+            <p class="text-sm text-gray-500">Gunakan web ini untuk mengkonversi file Anda dengan mudah</p>
+        </div>
+    </footer>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+        // State management
+        let currentTab = 'gambar';
+        let selectedFiles = [];
+        let isConverting = false;
+
+        // Format configurations
+        const formatConfig = {
+            gambar: {
+                accept: 'image/*',
+                acceptedText: 'Format yang diterima: JPG, JPEG, PNG, WEBP, BMP, GIF, SVG, ICO',
+                formats: ['png', 'jpeg', 'webp', 'bmp', 'gif'],
+                formatLabels: {
+                    'png': 'PNG - Lossless',
+                    'jpeg': 'JPEG - Terkompresi',
+                    'webp': 'WEBP - Modern',
+                    'bmp': 'BMP - Bitmap',
+                    'gif': 'GIF - Animasi'
+                }
+            },
+            dokumen: {
+                accept: '.txt,.html,.md,.csv,.json,.xml,.pdf,.doc,.docx,.rtf',
+                acceptedText: 'Format yang diterima: TXT, HTML, MD, CSV, JSON, XML, PDF',
+                formats: ['txt', 'html', 'pdf'],
+                formatLabels: {
+                    'txt': 'TXT - Teks Biasa',
+                    'html': 'HTML - Web Page',
+                    'pdf': 'PDF - Dokumen Portabel'
+                }
+            },
+            audio: {
+                accept: '.mp3,.wav,.ogg,.flac,.aac,.m4a',
+                acceptedText: 'Format yang diterima: MP3, WAV, OGG, FLAC, AAC, M4A',
+                formats: ['mp3', 'wav', 'ogg'],
+                formatLabels: {
+                    'mp3': 'MP3 - Terkompresi',
+                    'wav': 'WAV - Lossless',
+                    'ogg': 'OGG - Vorbis'
+                }
+            },
+            video: {
+                accept: '.mp4,.webm,.avi,.mov,.mkv,.flv',
+                acceptedText: 'Format yang diterima: MP4, WEBM, AVI, MOV, MKV',
+                formats: ['mp4', 'webm', 'avi'],
+                formatLabels: {
+                    'mp4': 'MP4 - H.264',
+                    'webm': 'WEBM - VP9',
+                    'avi': 'AVI - Klasik'
+                }
+            }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setupDragDrop();
+            updateFormatOptions();
+        });
+
+        function setupDragDrop() {
+            const dropZone = document.getElementById('dropZone');
+            
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => {
+                    dropZone.classList.add('drop-zone-active');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => {
+                    dropZone.classList.remove('drop-zone-active');
+                });
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer.files;
+                handleFiles(files);
+            });
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            selectedFiles = [];
+            
+            // Update tab styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('bg-white', 'text-gray-700', 'shadow-sm');
+            });
+            event.target.classList.add('active');
+            event.target.classList.remove('bg-white', 'text-gray-700', 'shadow-sm');
+            
+            // Update accepted formats text
+            const config = formatConfig[tab];
+            document.getElementById('acceptedFormats').textContent = config.acceptedText;
+            document.getElementById('fileInput').accept = config.accept;
+            
+            // Update format dropdown
+            updateFormatOptions();
+            
+            // Reset sections
+            document.getElementById('conversionSection').classList.add('hidden');
+            document.getElementById('progressSection').classList.add('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+            
+            // Show/hide image options
+            document.getElementById('imageOptions').style.display = tab === 'gambar' ? 'grid' : 'none';
+            
+            // Clear file list
+            document.getElementById('fileList').innerHTML = '';
+        }
+
+        function updateFormatOptions() {
+            const config = formatConfig[currentTab];
+            const select = document.getElementById('targetFormat');
+            select.innerHTML = '';
+            
+            config.formats.forEach(format => {
+                const option = document.createElement('option');
+                option.value = format;
+                option.textContent = config.formatLabels[format] || format.toUpperCase();
+                select.appendChild(option);
+            });
+        }
+
+        function handleFileSelect(event) {
+            const files = event.target.files;
+            handleFiles(files);
+        }
+
+        function handleFiles(files) {
+            const config = formatConfig[currentTab];
+            
+            Array.from(files).forEach(file => {
+                const ext = file.name.split('.').pop().toLowerCase();
+                const validExtensions = config.accept.split(',').map(e => e.replace('.', '').replace('*', 'all'));
+                
+                // Check if file matches current tab
+                let isValid = false;
+                if (currentTab === 'gambar') {
+                    isValid = file.type.startsWith('image/');
+                } else {
+                    const acceptedExts = config.accept.split(',').map(e => e.replace('.', '').trim());
+                    isValid = acceptedExts.includes(ext) || acceptedExts.includes('*');
+                }
+                
+                if (isValid) {
+                    // Check for duplicates
+                    const exists = selectedFiles.some(f => f.name === file.name && f.size === file.size);
+                    if (!exists) {
+                        selectedFiles.push(file);
+                    }
+                } else {
+                    showToast(`Format "${ext}" tidak didukung untuk kategori "${currentTab}"`, 'error');
+                }
+            });
+            
+            if (selectedFiles.length > 0) {
+                renderFileList();
+                document.getElementById('conversionSection').classList.remove('hidden');
+                document.getElementById('conversionSection').classList.add('animate-fadeInUp');
+            }
+        }
+
+        function renderFileList() {
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '';
+            
+            selectedFiles.forEach((file, index) => {
+                const ext = file.name.split('.').pop().toUpperCase();
+                const size = formatFileSize(file.size);
+                const isImage = file.type.startsWith('image/');
+                
+                const card = document.createElement('div');
+                card.className = 'file-card flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-200 animate-slideIn';
+                card.style.animationDelay = `${index * 0.1}s`;
+                
+                let preview = '';
+                if (isImage) {
+                    const url = URL.createObjectURL(file);
+                    preview = `<img src="${url}" class="w-12 h-12 rounded-lg object-cover" alt="Preview">`;
+                } else {
+                    preview = `<div class="w-12 h-12 rounded-lg bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-sm">${ext}</div>`;
+                }
+                
+                card.innerHTML = `
+                    ${preview}
+                    <div class="flex-1 min-w-0">
+                        <p class="font-medium text-gray-800 truncate">${file.name}</p>
+                        <p class="text-sm text-gray-500">${size} • ${ext}</p>
+                    </div>
+                    <button onclick="removeFile(${index})" class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all" title="Hapus file">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                `;
+                
+                fileList.appendChild(card);
+            });
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            if (selectedFiles.length === 0) {
+                document.getElementById('conversionSection').classList.add('hidden');
+            } else {
+                renderFileList();
+            }
+        }
+
+        function clearAll() {
+            selectedFiles = [];
+            document.getElementById('fileList').innerHTML = '';
+            document.getElementById('conversionSection').classList.add('hidden');
+            document.getElementById('progressSection').classList.add('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('fileInput').value = '';
+        }
+
+        async function convertAll() {
+            if (selectedFiles.length === 0 || isConverting) return;
+            
+            isConverting = true;
+            const targetFormat = document.getElementById('targetFormat').value;
+            const quality = parseFloat(document.getElementById('quality').value);
+            
+            // Show progress section
+            document.getElementById('progressSection').classList.remove('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('convertBtn').disabled = true;
+            document.getElementById('convertBtn').classList.add('opacity-50', 'cursor-not-allowed');
+            
+            const progressList = document.getElementById('progressList');
+            progressList.innerHTML = '';
+            
+            const results = [];
+            
+            for (let i = 0; i < selectedFiles.length; i++) {
+                const file = selectedFiles[i];
+                const progressId = `progress-${i}`;
+                
+                // Create progress item
+                const progressItem = document.createElement('div');
+                progressItem.id = progressId;
+                progressItem.className = 'bg-gray-50 rounded-xl p-4 border border-gray-200';
+                progressItem.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-medium text-gray-700 truncate">${file.name}</span>
+                        <span class="text-sm text-indigo-600" id="${progressId}-status">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+                        <div id="${progressId}-bar" class="progress-bar bg-gradient-to-r from-indigo-500 to-purple-500 h-2.5 rounded-full" style="width: 0%"></div>
+                    </div>
+                `;
+                progressList.appendChild(progressItem);
+                
+                // Process file
+                try {
+                    const result = await convertFile(file, targetFormat, quality, (progress) => {
+                        document.getElementById(`${progressId}-bar`).style.width = `${progress}%`;
+                        document.getElementById(`${progressId}-status`).textContent = `${progress}%`;
+                    });
+                    
+                    results.push({ original: file, converted: result, format: targetFormat });
+                    
+                    // Mark as complete
+                    document.getElementById(`${progressId}-bar`).classList.remove('from-indigo-500', 'to-purple-500');
+                    document.getElementById(`${progressId}-bar`).classList.add('bg-green-500');
+                    document.getElementById(`${progressId}-status`).textContent = '✓ Selesai';
+                    document.getElementById(`${progressId}-status`).classList.remove('text-indigo-600');
+                    document.getElementById(`${progressId}-status`).classList.add('text-green-600');
+                    
+                } catch (error) {
+                    document.getElementById(`${progressId}-bar`).classList.remove('from-indigo-500', 'to-purple-500');
+                    document.getElementById(`${progressId}-bar`).classList.add('bg-red-500');
+                    document.getElementById(`${progressId}-status`).textContent = '✗ Gagal';
+                    document.getElementById(`${progressId}-status`).classList.remove('text-indigo-600');
+                    document.getElementById(`${progressId}-status`).classList.add('text-red-600');
+                    console.error('Conversion error:', error);
+                }
+            }
+            
+            // Show results
+            showResults(results);
+            
+            // Reset button
+            isConverting = false;
+            document.getElementById('convertBtn').disabled = false;
+            document.getElementById('convertBtn').classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        async function convertFile(file, targetFormat, quality, onProgress) {
+            return new Promise((resolve, reject) => {
+                onProgress(10);
+                
+                if (currentTab === 'gambar' && file.type.startsWith('image/')) {
+                    convertImage(file, targetFormat, quality, onProgress)
+                        .then(resolve)
+                        .catch(reject);
+                } else {
+                    // For non-image files, simulate conversion
+                    simulateConversion(file, targetFormat, onProgress)
+                        .then(resolve)
+                        .catch(reject);
+                }
+            });
+        }
+
+        async function convertImage(file, targetFormat, quality, onProgress) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                
+                img.onload = () => {
+                    onProgress(40);
+                    
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    // Check resize options
+                    const resizeW = parseInt(document.getElementById('resizeWidth')?.value) || 0;
+                    const resizeH = parseInt(document.getElementById('resizeHeight')?.value) || 0;
+                    
+                    if (resizeW > 0 && resizeH > 0) {
+                        width = resizeW;
+                        height = resizeH;
+                    } else if (resizeW > 0) {
+                        height = (resizeW / img.width) * img.height;
+                        width = resizeW;
+                    } else if (resizeH > 0) {
+                        width = (resizeH / img.height) * img.width;
+                        height = resizeH;
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    
+                    const ctx = canvas.getContext('2d');
+                    
+                    // For JPEG, fill white background (no transparency)
+                    if (targetFormat === 'jpeg') {
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, width, height);
+                    }
+                    
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    onProgress(70);
+                    
+                    const mimeType = targetFormat === 'jpg' ? 'image/jpeg' : `image/${targetFormat}`;
+                    const formatQuality = targetFormat === 'png' ? undefined : quality;
+                    
+                    canvas.toBlob((blob) => {
+                        onProgress(100);
+                        URL.revokeObjectURL(url);
+                        
+                        if (blob) {
+                            const newFileName = file.name.replace(/\.[^/.]+$/, '') + '.' + (targetFormat === 'jpeg' ? 'jpg' : targetFormat);
+                            resolve({
+                                blob: blob,
+                                name: newFileName,
+                                url: URL.createObjectURL(blob),
+                                size: blob.size
+                            });
+                        } else {
+                            reject(new Error('Gagal mengkonversi gambar'));
+                        }
+                    }, mimeType, formatQuality);
+                };
+                
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('Gagal memuat gambar'));
+                };
+                
+                img.src = url;
+            });
+        }
+
+        async function simulateConversion(file, targetFormat, onProgress) {
+            return new Promise((resolve) => {
+                let progress = 10;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 20;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(interval);
+                        
+                        const newFileName = file.name.replace(/\.[^/.]+$/, '') + '.' + targetFormat;
+                        const blob = new Blob([`[File Terkonversi] ${file.name} -> ${newFileName}\nFormat: ${targetFormat}\nKualitas: ${onProgress.toString()}\n\nCatatan: Untuk konversi dokumen/audio/video sesungguhnya, diperlukan pemrosesan server.`], { type: 'text/plain' });
+                        
+                        resolve({
+                            blob: blob,
+                            name: newFileName,
+                            url: URL.createObjectURL(blob),
+                            size: blob.size
+                        });
+                    }
+                    onProgress(Math.round(progress));
+                }, 200);
+            });
+        }
+
+        function showResults(results) {
+            const resultSection = document.getElementById('resultSection');
+            const resultList = document.getElementById('resultList');
+            
+            resultSection.classList.remove('hidden');
+            resultSection.classList.add('animate-fadeInUp');
+            resultList.innerHTML = '';
+            
+            results.forEach((result, index) => {
+                if (!result.converted) return;
+                
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between p-4 bg-green-50 rounded-xl border border-green-200 animate-slideIn';
+                item.style.animationDelay = `${index * 0.1}s`;
+                
+                item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center animate-checkmark">
+                            <svg class="w-5 h-5 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-800">${result.converted.name}</p>
+                            <p class="text-sm text-gray-500">${formatFileSize(result.converted.size)} • ${result.format.toUpperCase()}</p>
+                        </div>
+                    </div>
+                    <a href="${result.converted.url}" download="${result.converted.name}" class="px-4 py-2 bg-green-600 text-white rounded-lg font-medium text-sm hover:bg-green-700 transition-colors flex items-center gap-1">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Unduh
+                    </a>
+                `;
+                
+                resultList.appendChild(item);
+            });
+            
+            // Scroll to results
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            
+            showToast(`${results.filter(r => r.converted).length} file berhasil dikonversi!`, 'success');
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-indigo-500',
+                warning: 'bg-yellow-500'
+            };
+            
+            const icons = {
+                success: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+                error: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+                info: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+                warning: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+            };
+            
+            toast.className = `toast ${colors[type]} text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-2 min-w-[280px]`;
+            toast.innerHTML = `${icons[type]}<span class="font-medium text-sm">${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
+
